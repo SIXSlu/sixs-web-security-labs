@@ -29,8 +29,11 @@
 - Flag 1: `ILIKE '%'||'%'` - the template is
   `... ILIKE '%<q>%' ORDER BY id`. Send tabs (`%09`) as the word
   separators, open your payload with a quote, and let the template's
-  trailing `%'` close the string you open at the end (`WHERE '1'='1`
-  makes the leftover `%'` part of a balanced condition). UNION SELECT
+  trailing `%'` close the string you open at the end - but mind what
+  that leftover turns into: `WHERE '1'='1` becomes `'1'='1%'`, a
+  *false* text equality that kills the whole UNION branch. End the
+  payload where the tail is *used*, not just closed (`WHERE note ILIKE
+  'FLAG` makes the tail complete the pattern `'FLAG%'`). UNION SELECT
   five columns to match the search SELECT.
 - Flag 1: the flag note is a row of `system_notes`, and the search
   login is granted to that table - that part is UNION-able.

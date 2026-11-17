@@ -8,8 +8,11 @@ RUN npm install --omit=dev
 COPY readflag.c /tmp/readflag.c
 RUN gcc -o /usr/local/bin/readflag /tmp/readflag.c \
     && rm /tmp/readflag.c \
-    && chmod 4755 /usr/local/bin/readflag \
-    && chown root:root /usr/local/bin/readflag
+    && chown root:root /usr/local/bin/readflag \
+    && chmod 4755 /usr/local/bin/readflag
+# order matters: chown after chmod would strip the setuid bit again
+# (chown clears it unconditionally in this coreutils), and a non-suid
+# readflag turns the seal into a permission denied for every solver.
 
 COPY app/ /opt/dockops/app/
 COPY entrypoint.sh /entrypoint.sh
